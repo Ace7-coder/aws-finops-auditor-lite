@@ -30,6 +30,8 @@ Checks EC2, EBS, Elastic IPs, NAT gateways, and RDS, plus public-exposure and en
 
 Output: terminal summary, `audit_report.json`, `executive_summary.md`. Cost figures are estimates for review, not your AWS bill. Check each finding before you delete anything.
 
+Synthetic sample and exact IAM: [aceengineeringsoftware.com/finops.html](https://aceengineeringsoftware.com/finops.html) — synthetic sample PDF/CSV/JSON (the Marketplace four-check, report-only output shape, not a customer account) and the exact IAM policies and network behavior.
+
 ## What this repo is
 
 This repo is a partial public mirror. It holds the CSV-mode script and sample data only. The bundled script does not scan a live AWS account, and it does not run the NAT gateway or RDS checks. The live single-account package is on [PyPI](https://pypi.org/project/aws-finops-auditor/). Multi-account scanning and license-gated features are paid.
