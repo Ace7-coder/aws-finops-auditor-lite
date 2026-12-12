@@ -1,62 +1,64 @@
-# AWS FinOps Auditor (Lite)
+# AWS FinOps Auditor
 
-A lightweight, local Python CLI tool designed to detect orphaned AWS resources and identify hidden infrastructure waste before it compounds into financial debt.
+Read-only AWS waste scan for one account. Runs on your machine with your credentials. No agent. It reports findings and does not change resources.
 
-This repository contains the **free community edition** of the AWS FinOps Auditor. The free CLI scans a configured AWS account live in read-only mode, and can also run from an exported AWS usage or billing CSV file; the bundled script in this repository uses the CSV mode.
+## Run the live scan
 
----
+The live single-account package is on PyPI: [aws-finops-auditor](https://pypi.org/project/aws-finops-auditor/). Python 3.9 or newer.
 
-### Edition Comparison
+```bash
+pip install aws-finops-auditor
+aws-finops-auditor --live
+```
 
-| Capability | Lite (Community) | Consultant & MSP Toolkit |
+That scans the default region, `us-east-1`. For several regions in one run:
+
+```bash
+aws-finops-auditor --live --region us-east-1,us-east-2,us-west-2
+```
+
+For a live scan you need AWS credentials configured in your environment, with read-only access to EC2, RDS, and CloudWatch.
+
+Checks EC2, EBS, Elastic IPs, NAT gateways, and RDS, plus public-exposure and encryption findings:
+
+- **EC2:** running instances with low CPU utilization.
+- **EBS:** available, unattached volumes.
+- **Elastic IPs:** addresses with no association.
+- **NAT gateways:** available gateways with under 1 MB of combined traffic over 7 days.
+- **RDS:** older PostgreSQL and MySQL engine versions, flagged for review. Confirm extended-support eligibility and cost in AWS billing.
+- **Anomalies:** public exposure and missing encryption, where the collected data shows them.
+
+Output: terminal summary, `audit_report.json`, `executive_summary.md`. Cost figures are estimates for review, not your AWS bill. Check each finding before you delete anything.
+
+## What this repo is
+
+This repo is a partial public mirror. It holds the CSV-mode script and sample data only. The bundled script does not scan a live AWS account, and it does not run the NAT gateway or RDS checks. The live single-account package is on [PyPI](https://pypi.org/project/aws-finops-auditor/). Multi-account scanning and license-gated features are paid.
+
+| Capability | This repo | PyPI package (free) |
 | :--- | :---: | :---: |
-| Single-Account Live Scan (Read-Only) & CSV Analysis | Yes | Yes |
-| Orphaned Storage & Idle Compute Detection | Yes | Yes |
-| Local Terminal & JSON Output | Yes | Yes |
-| AWS Organizations Multi-Account Scanning (`sts:AssumeRole`) | No | **Yes** |
-| Client-Ready Showback Reports (Markdown & PDF) | No | **Yes** |
-| Automated 1-Click Remediation Scripts (`--remediate`) | No | **Yes** |
-| Commercial Assessment License (Agency/Client Rights) | No | **Yes** |
+| Live AWS scan | No | Yes, one account |
+| CSV analysis | Yes | Yes |
+| EC2, EBS, and Elastic IP checks | No, CSV rows only | Yes |
+| NAT gateway and RDS checks | No | Yes |
+| Public-exposure and encryption findings | From CSV columns | Yes |
+| Terminal, JSON, and Markdown output | Yes | Yes |
 
-👉 **[Get the Consultant & MSP Toolkit on Gumroad](https://aisser.gumroad.com/l/krgac)** *(Practitioner $149/yr / Agency Pack $999/yr)*
+### Run the CSV script in this repo
 
----
+```bash
+git clone https://github.com/Ace7-coder/aws-finops-auditor-lite.git
+cd aws-finops-auditor-lite
+pip install -r requirements.txt
+python infrastructure_auditor.py --file sample_aws_data.csv
+```
 
-## 🚀 Commercial Editions: Consultant & MSP Toolkit
+Sample data: [`sample_aws_data.csv`](sample_aws_data.csv). It is sample input, not a customer account.
 
-Built for cloud consultants, MSPs, and infrastructure teams managing multi-account environments. The commercial toolkit extends the single-account Lite engine with automated multi-account discovery and client-facing deliverables.
+## Paid version
 
-- **AWS Organizations Multi-Account Engine:** Automatically discovers and assumes cross-account IAM roles across all member accounts in your AWS Organization.
-- **Client-Ready Showback Reports:** Generates executive Markdown and PDF summaries with showback by department and annualized savings calculations.
-- **1-Click Remediation Generator:** Auto-generates idempotent remediation scripts (`remediate_anomalies.sh`) for pull request review before deletion.
-- **Commercial Assessment Rights:** Includes a formal agency license permitting paid client assessments and audits.
+Paid licenses are sold on Gumroad: https://aisser.gumroad.com/l/krgac
 
-👉 **[Download the Commercial Toolkit](https://aisser.gumroad.com/l/krgac)**
+- **Practitioner, $149 one-time, key valid 366 days:** a license key for a single AWS account. It unlocks the license-gated features in the CLI: remediation script generation (`--remediate`), compliance evidence export (`--compliance`), and a CI waste threshold (`--fail-on-waste`). Review any generated remediation script yourself before running it.
+- **Agency Pack, $999 one-time:** multi-account AWS Organizations scanning, executive PDF showback reports, and use on client infrastructure. Cross-account IAM roles must already exist in the member accounts. This is not zero setup.
 
----
-
-## Lite Version Overview
-
-The free Lite engine executes multi-vector cost and anomaly calculations locally. The free CLI (`pip install aws-finops-auditor`) scans a configured AWS account live in read-only mode, and can also run against an exported AWS billing or usage CSV file. It flags:
-- **Unattached EBS Volumes:** Adds up the cost of unattached storage, covering detached `gp2`, `gp3`, and `io2` volumes that keep billing every month.
-- **Idle EC2 Instances:** Flags instances whose average CPU utilization is under 5% and counts their cost as waste.
-- **Unassociated Elastic IPs:** Counts charges for unattached public IPv4 addresses, which incur hourly reservation fees.
-- **Security & Configuration Anomalies:** Flags resources that are unencrypted or exposed to the public internet.
-
-### Quickstart
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Ace7-coder/aws-finops-auditor-lite.git
-   cd aws-finops-auditor-lite
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Run the auditor against the bundled sample data:**
-   ```bash
-   python infrastructure_auditor.py --file sample_aws_data.csv
-   ```
+Built by Ace Rodriguez, a Systems Engineer. Support is async by email: https://aceengineeringsoftware.com/support.html
