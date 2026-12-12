@@ -65,4 +65,8 @@ Paid licenses are sold on Gumroad: https://aisser.gumroad.com/l/krgac
 
 Built by Ace Rodriguez, a Systems Engineer. Support is async by email: support@aceengineeringsoftware.com — https://aceengineeringsoftware.com/support.html
 
-This repo has no LICENSE file and no open-source license is granted here; the license terms for this code have not been decided yet.
+## License
+
+The code and documentation in **this repository** — the CSV-mode script, sample data, and this README — are open source under the [MIT License](LICENSE) (Copyright (c) 2026 Ace Rodriguez).
+
+That MIT license covers this repository only. The separate `aws-finops-auditor` package on PyPI and the paid Practitioner/Agency editions are proprietary software, not MIT-licensed and not open source; using the PyPI package or a paid edition does not grant MIT rights in it.
