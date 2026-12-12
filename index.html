@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AWS EBS Waste & Savings Plan Lock-In Calculator | AWS FinOps Auditor</title>
-  <meta name="description" content="Calculate how much orphaned AWS EBS storage, forgotten snapshots, and idle EC2 instances inflate your AWS Compute Savings Plan commitments." />
+  <meta name="description" content="Manual estimate calculator: enter your own unattached EBS, snapshot, and idle EC2 figures. The auditor itself does not check EBS snapshots." />
   <style>
     :root {
       --bg: #0d1117;
@@ -45,14 +45,14 @@
   <div class="container">
     <span class="badge">AWS FinOps Interactive Tool</span>
     <h1>AWS Orphaned Storage & Savings Plan Lock-In Calculator</h1>
-    <p class="lead">Estimate your silent EBS & EC2 waste before locking bloated compute baselines into a 1-year or 3-year AWS Savings Plan.</p>
+    <p class="lead">A manual estimate calculator — you enter the numbers; it scans nothing. The snapshot field is arithmetic only: the AWS FinOps Auditor does not check EBS snapshots, gp2-to-gp3 migration, S3, DynamoDB, or load balancers. Rates below are flat assumptions, not your AWS bill.</p>
 
     <div class="grid">
       <div class="card">
         <div class="field">
           <label for="ebsGb">Unattached EBS Volumes (Total GB)</label>
           <input type="number" id="ebsGb" value="2500" min="0" step="100" oninput="calculate()" />
-          <div class="hint">Volumes sitting in <code>available</code> state with 0% I/O over 30 days.</div>
+          <div class="hint">Volumes in <code>available</code> (unattached) state — your own figure.</div>
         </div>
 
         <div class="field">
@@ -67,7 +67,7 @@
         <div class="field">
           <label for="snapGb">Orphaned EBS Snapshots (Total GB)</label>
           <input type="number" id="snapGb" value="4000" min="0" step="100" oninput="calculate()" />
-          <div class="hint">Billed at AWS standard snapshot rate ($0.05 / GB-month).</div>
+          <div class="hint">Manual input only, at an assumed $0.05 / GB-month. The auditor has no snapshot check.</div>
         </div>
 
         <div class="field">
@@ -107,13 +107,13 @@
     </div>
 
     <div class="cta-box">
-      <h3 style="margin: 0 0 8px;">Audit Your Real AWS Environment in 60 Seconds</h3>
+      <h3 style="margin: 0 0 8px;">Run the Read-Only Auditor</h3>
       <p style="margin: 0; color: var(--muted); font-size: 14px;">
-        Instead of hunting through Cost Explorer manually, run the open-source Python & Pandas CLI to isolate <code>available</code> EBS volumes, idle EC2 instances, and unencrypted resources, or upgrade to the Enterprise Tier for multi-account AWS Organization scanning and generated bash remediation scripts (<code>remediate_anomalies.sh</code>).
+        The free PyPI CLI (<code>pip install aws-finops-auditor</code>) checks one account for idle EC2, unattached EBS, unassociated Elastic IPs, low-traffic NAT gateways, and older RDS engines, plus public-exposure and encryption flags. Practitioner ($149 one-time, 366-day key) unlocks license-gated features including a remediation script for your review; Agency ($999 one-time, 366-day key) adds multi-account Organization scanning. Exact IAM and a synthetic sample: <a href="https://aceengineeringsoftware.com/finops.html">aceengineeringsoftware.com/finops.html</a>. Support: support@aceengineeringsoftware.com
       </p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="https://aisser.gumroad.com/l/krgac" target="_blank" rel="noopener">Get the Consultant & MSP Toolkit ($149/yr)</a>
-        <a class="btn btn-secondary" href="https://github.com/Ace7-coder/aws-finops-auditor-lite" target="_blank" rel="noopener">Clone Free Open-Source CLI on GitHub</a>
+        <a class="btn btn-primary" href="https://aisser.gumroad.com/l/krgac" target="_blank" rel="noopener">Get Practitioner ($149 one-time, 366-day key)</a>
+        <a class="btn btn-secondary" href="https://github.com/Ace7-coder/aws-finops-auditor-lite" target="_blank" rel="noopener">Free CSV-mode script on GitHub (live package is on PyPI)</a>
       </div>
     </div>
   </div>

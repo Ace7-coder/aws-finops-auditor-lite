@@ -61,6 +61,8 @@ Sample data: [`sample_aws_data.csv`](sample_aws_data.csv). It is sample input, n
 Paid licenses are sold on Gumroad: https://aisser.gumroad.com/l/krgac
 
 - **Practitioner, $149 one-time, key valid 366 days:** a license key for a single AWS account. It unlocks the license-gated features in the CLI: remediation script generation (`--remediate`), compliance evidence export (`--compliance`), and a CI waste threshold (`--fail-on-waste`). Review any generated remediation script yourself before running it.
-- **Agency Pack, $999 one-time:** multi-account AWS Organizations scanning, executive PDF showback reports, and use on client infrastructure. Cross-account IAM roles must already exist in the member accounts. This is not zero setup.
+- **Agency Pack, $999 one-time, key valid 366 days:** multi-account AWS Organizations scanning, executive PDF showback reports, and use on client infrastructure. Cross-account IAM roles must already exist in the member accounts. This is not zero setup.
 
-Built by Ace Rodriguez, a Systems Engineer. Support is async by email: https://aceengineeringsoftware.com/support.html
+Built by Ace Rodriguez, a Systems Engineer. Support is async by email: support@aceengineeringsoftware.com — https://aceengineeringsoftware.com/support.html
+
+This repo has no LICENSE file and no open-source license is granted here; the license terms for this code have not been decided yet.
