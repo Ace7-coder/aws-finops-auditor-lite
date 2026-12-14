@@ -17,7 +17,7 @@ That scans the default region, `us-east-1`. For several regions in one run:
 aws-finops-auditor --live --region us-east-1,us-east-2,us-west-2
 ```
 
-For a live scan you need AWS credentials configured in your environment, with read-only access to EC2, RDS, and CloudWatch.
+For a live scan you need AWS credentials configured in your environment, with read-only access to EC2, RDS, CloudWatch, and the AWS Pricing API (`pricing:GetProducts`).
 
 Checks EC2, EBS, Elastic IPs, NAT gateways, and RDS, plus public-exposure and encryption findings:
 
@@ -30,7 +30,7 @@ Checks EC2, EBS, Elastic IPs, NAT gateways, and RDS, plus public-exposure and en
 
 Output: terminal summary, `audit_report.json`, `executive_summary.md`. Cost figures are estimates for review, not your AWS bill. Check each finding before you delete anything.
 
-Synthetic sample and exact IAM: [aceengineeringsoftware.com/finops.html](https://aceengineeringsoftware.com/finops.html) — synthetic sample PDF/CSV/JSON (the Marketplace four-check, report-only output shape, not a customer account) and the exact IAM policies and network behavior.
+Synthetic sample and exact IAM: [aceengineeringsoftware.com/finops.html](https://aceengineeringsoftware.com/finops.html) — synthetic sample PDF/CSV/JSON plus `scan_coverage.json` (the Marketplace four-check, report-only output shape with EBS snapshot status enrichment, not a customer account; CLI/Lite editions include neither enrichment nor coverage) and the exact IAM policies and network behavior.
 
 ## What this repo is
 
