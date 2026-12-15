@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AWS EBS Waste & Savings Plan Lock-In Calculator | AWS FinOps Auditor</title>
-  <meta name="description" content="Manual estimate calculator: enter your own unattached EBS, snapshot, and idle EC2 figures. The auditor itself does not check EBS snapshots." />
+  <meta name="description" content="Manual estimate calculator: enter your own unattached EBS, snapshot, and idle EC2 figures. The CLI does not check EBS snapshots; no edition has an orphan-snapshot cost check." />
   <style>
     :root {
       --bg: #0d1117;
@@ -45,7 +45,7 @@
   <div class="container">
     <span class="badge">AWS FinOps Interactive Tool</span>
     <h1>AWS Orphaned Storage & Savings Plan Lock-In Calculator</h1>
-    <p class="lead">A manual estimate calculator — you enter the numbers; it scans nothing. The snapshot field is arithmetic only: the AWS FinOps Auditor does not check EBS snapshots, gp2-to-gp3 migration, S3, DynamoDB, or load balancers. Rates below are flat assumptions, not your AWS bill.</p>
+    <p class="lead">A manual estimate calculator — you enter the numbers; it scans nothing. The snapshot field is arithmetic only: the CLI, PyPI, Lite, and GitHub Action editions do not check EBS snapshots, and no edition has an orphan-snapshot cost check. The submitted AWS Marketplace 1.1.0 edition (Limited, not listed yet) only enriches unattached-EBS findings with snapshot present/absent/unknown status. No edition checks gp2-to-gp3 migration, S3, DynamoDB, or load balancers. Rates below are flat assumptions, not your AWS bill.</p>
 
     <div class="grid">
       <div class="card">
@@ -67,7 +67,7 @@
         <div class="field">
           <label for="snapGb">Orphaned EBS Snapshots (Total GB)</label>
           <input type="number" id="snapGb" value="4000" min="0" step="100" oninput="calculate()" />
-          <div class="hint">Manual input only, at an assumed $0.05 / GB-month. The auditor has no snapshot check.</div>
+          <div class="hint">Manual input only, at an assumed $0.05 / GB-month. No edition has an orphan-snapshot cost check.</div>
         </div>
 
         <div class="field">
@@ -79,9 +79,10 @@
         <div class="field">
           <label for="spTerm">Planned Compute Savings Plan Commitment</label>
           <select id="spTerm" onchange="calculate()">
-            <option value="12">1-Year Compute Savings Plan (~28% Discount)</option>
-            <option value="36">3-Year Compute Savings Plan (~50% Discount)</option>
+            <option value="12">1-Year term (illustrative 28% discount assumption)</option>
+            <option value="36">3-Year term (illustrative 50% discount assumption)</option>
           </select>
+          <div class="hint">Illustrative assumptions only, not AWS rates. AWS says Compute Savings Plans can reduce costs by up to 66%; your actual discount depends on usage, region, instance family, term, and payment option. Check AWS pricing before committing.</div>
         </div>
       </div>
 
@@ -101,7 +102,7 @@
         <div class="metric-box">
           <div class="metric-label">Savings Plan Over-Commitment Penalty</div>
           <div class="metric-value" id="spPenalty">$5,616.00 locked in</div>
-          <div class="metric-sub">Wasted compute commitment you cannot cancel if you buy a Savings Plan before auditing idle EC2.</div>
+          <div class="metric-sub">Illustrative idle-compute commitment at the assumed discount above, if that idle usage were included in a Savings Plan commitment. Not an AWS quote.</div>
         </div>
       </div>
     </div>
