@@ -30,6 +30,8 @@ Checks EC2, EBS, Elastic IPs, NAT gateways, and RDS, plus public-exposure and en
 
 Output: terminal summary, `audit_report.json`, `executive_summary.md`. Cost figures are estimates for review, not your AWS bill. Check each finding before you delete anything.
 
+**Version 1.3.0 (PyPI/Gumroad CLI) — unknown is never idle:** denied or missing CloudWatch data is reported as unknown, never as idle. Affected EC2 instances and NAT gateways are excluded from waste, findings, totals, and remediation scripts, counted in `unknown_metric_count` / `unknown_metrics`, and the scan is flagged `scan_status: partial`. A partial scan still exits with code 0, so check `scan_status` if you automate around it. Finding counts and totals may be lower than in 1.2.4 where missing metrics were previously read as zero.
+
 Synthetic sample and exact IAM: [aceengineeringsoftware.com/finops.html](https://aceengineeringsoftware.com/finops.html) — synthetic sample PDF/CSV/JSON plus `scan_coverage.json` (the Marketplace four-check, report-only output shape with EBS snapshot status enrichment, not a customer account; CLI/Lite editions include neither enrichment nor coverage) and the exact IAM policies and network behavior.
 
 ## What this repo is
@@ -56,12 +58,14 @@ python infrastructure_auditor.py --file sample_aws_data.csv
 
 Sample data: [`sample_aws_data.csv`](sample_aws_data.csv). It is sample input, not a customer account.
 
+In this CSV script, a non-storage row with a blank or non-numeric CPU value is unknown, not idle: it is excluded from waste and totals, counted in `unknown_metric_count` / `unknown_metrics`, and the run is flagged `scan_status: partial`.
+
 ## Paid version
 
 Paid licenses are sold on Gumroad: https://aisser.gumroad.com/l/krgac
 
 - **Practitioner, $149 one-time, key valid 366 days:** a license key for a single AWS account. It unlocks the license-gated features in the CLI: remediation script generation (`--remediate`), compliance evidence export (`--compliance`), and a CI waste threshold (`--fail-on-waste`). Review any generated remediation script yourself before running it.
-- **Agency Pack, $999 one-time, key valid 366 days:** multi-account AWS Organizations scanning, executive PDF showback reports, and use on client infrastructure. Cross-account IAM roles must already exist in the member accounts. This is not zero setup.
+- **Agency Pack, $999 one-time, key valid 366 days:** multi-account AWS Organizations scanning, executive PDF showback reports, and use on client infrastructure. Cross-account IAM roles must already exist in the member accounts (default role name `FinOpsAuditorAgencyReadOnly`; the scanner refuses the old `OrganizationAccountAccessRole` name). This is not zero setup.
 
 Built by Ace Rodriguez, a Systems Engineer. Support is async by email: support@aceengineeringsoftware.com — https://aceengineeringsoftware.com/support.html
 

@@ -73,11 +73,7 @@ class InfrastructureAuditor:
     df["resource_id"] = df["resource_id"].astype(str).apply(self.anonymize_id)
     return df
 
-  def calculate_waste(self, df: pd.DataFrame) -> float:
-    """Each row counts at most once. A row with unattached_storage_cost > 0
-    is storage waste for exactly that amount; its amount column (the same
-    dollars in the sample CSV) is not also counted as idle compute. This
-    mirrors the canonical 1.2.4 fix for the EBS double-count."""
+  def _calculate_waste_and_unknown(self, df: pd.DataFrame):
     amount = pd.to_numeric(df["amount"], errors="coerce").fillna(0.0).clip(lower=0.0)
     if "unattached_storage_cost" in df.columns:
       storage = (
@@ -89,10 +85,24 @@ class InfrastructureAuditor:
     remaining = storage <= 0
     if "cpu_utilization" in df.columns:
       cpu = pd.to_numeric(df["cpu_utilization"], errors="coerce")
-      eligible = (cpu < 5.0) | ((amount > 0) & cpu.isna())
     else:
-      eligible = amount > 0
-    return float(storage.sum() + amount[remaining & eligible].sum())
+      cpu = pd.Series(float("nan"), index=df.index, dtype=float)
+    eligible = cpu.notna() & (cpu < 5.0)
+    unknown = remaining & cpu.isna()
+    waste = float(storage.sum() + amount[remaining & eligible].sum())
+    unknown_metrics = [str(resource_id) for resource_id in df.loc[unknown, "resource_id"]]
+    return waste, unknown_metrics
+
+  def calculate_waste(self, df: pd.DataFrame) -> float:
+    """Each row counts at most once. A row with unattached_storage_cost > 0
+    is storage waste for exactly that amount; its amount column (the same
+    dollars in the sample CSV) is not also counted as idle compute. This
+    mirrors the canonical 1.2.4 fix for the EBS double-count. A non-storage
+    row with a blank or non-numeric CPU value, or with no CPU column, is
+    unknown, never idle: it is excluded from waste and totals and counted
+    in unknown_metric_count / unknown_metrics."""
+    waste, _ = self._calculate_waste_and_unknown(df)
+    return waste
 
   def detect_security_anomalies(self, df: pd.DataFrame) -> List[str]:
     anomalies = []
@@ -139,7 +149,16 @@ class InfrastructureAuditor:
           "- **Projected Annual Waste:**"
           f" ${results['annualized_waste']:,.2f}/yr\n"
       )
-      f.write(f"- **Security Flags:** {len(results['anomalies'])}\n\n")
+      f.write(f"- **Security Flags:** {len(results['anomalies'])}\n")
+      f.write(f"- **Scan Status:** {results['scan_status']}\n")
+      f.write(
+          f"- **Unknown Metric Count:** {results['unknown_metric_count']}\n"
+      )
+      f.write(
+          "- **Unknown Metrics:** "
+          + (", ".join(results["unknown_metrics"]) or "none")
+          + "\n\n"
+      )
       if results["anomalies"]:
         f.write("### Security Notices\n")
         for anomaly in results["anomalies"]:
@@ -167,7 +186,7 @@ class InfrastructureAuditor:
 
   def run_pipeline(self, df: pd.DataFrame) -> Dict:
     df = self.process_data(df)
-    waste = self.calculate_waste(df)
+    waste, unknown_metrics = self._calculate_waste_and_unknown(df)
     anomalies = self.detect_security_anomalies(df)
 
     results = {
@@ -175,6 +194,9 @@ class InfrastructureAuditor:
         "annualized_waste": round(waste * 12, 2),
         "anomalies": anomalies,
         "records_analyzed": len(df),
+        "scan_status": "partial" if unknown_metrics else "complete",
+        "unknown_metric_count": len(unknown_metrics),
+        "unknown_metrics": unknown_metrics,
     }
 
     self.generate_outputs(df, results)
@@ -201,6 +223,12 @@ if __name__ == "__main__":
     print(f"Monthly Waste Found:     ${results['total_waste']:,.2f}/mo")
     print(f"Projected Annual Waste:  ${results['annualized_waste']:,.2f}/yr")
     print(f"Security Flags:          {len(results['anomalies'])}")
+    print(f"Scan Status:             {results['scan_status']}")
+    print(f"Unknown Metric Count:    {results['unknown_metric_count']}")
+    print(
+        "Unknown Metrics:         "
+        + (", ".join(results["unknown_metrics"]) or "none")
+    )
     print("==================================================")
     print("Generated 'audit_report.json' and 'executive_summary.md'.")
 
